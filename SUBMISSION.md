@@ -26,10 +26,13 @@ What it does:
   on the Mothership, and the reverse swap
 - Logs every decision + reason + tx hash to state/decisions.jsonl
 
-Testnet evidence:
-- Agent wallet: 0x8B541d59D71b1723c0f740cBDfEe12927d0f80b9
+Testnet evidence (executed 2 Dec 2026, verified on HashScan testnet):
+- Agent wallet: 0x8B541d59D71b1723c0f740cBDfEe12927d0f80b9 (Hedera account 0.0.11696331, funded 10 test HBAR from the anonymous faucet)
 - WHBAR/SAUCE pool: 0xfE7CC3cEb7b1128bfC3889184E2d5561BF74bfb3
-- Transactions: see state/decisions.jsonl (HashScan links per entry)
+- **Swap 1 HBAR → 56.860621 SAUCE**: https://hashscan.io/testnet/transaction/0x11aa97191daa41930f2e36fe5fdff93835ee529bda03b8038eab970e08749e2a
+- **Stake 28 SAUCE → 27.914964 xSAUCE (Mothership)**: https://hashscan.io/testnet/transaction/0xcc7659f4faed2ce7ea4d57aba4e1fe413ba2477a7d07cf5339718abe08d61229
+- Final balances: HBAR 2.96065772, SAUCE 28.860621, xSAUCE 27.914964
+- Full decision + tx log: state/decisions.jsonl (HashScan link per entry)
 
-Built with: Node.js, @hashgraph/sdk, ethers, Gemini free tier.
+Built with: Node.js, ethers, mirror-node REST, Gemini free tier.
 Testnet only, no mainnet, no real funds.

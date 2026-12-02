@@ -31,21 +31,25 @@ The agent does **not** follow a hardcoded `if price < X then buy` rule. Each cyc
 5. **Execute** — the transaction is sent on Hedera testnet and the receipt +
    HashScan link are written to the decision log.
 
-## Live evidence (testnet)
+## Live evidence (testnet) — executed 2 Dec 2026, verified on HashScan
 
 | What | Where |
 | --- | --- |
-| Agent wallet (EVM) | `0x8B541d59D71b1723c0f740cBDfEe12927d0f80b9` |
+| Agent wallet (EVM) | `0x8B541d59D71b1723c0f740cBDfEe12927d0f80b9` (Hedera account `0.0.11696331`, funded with 10 test HBAR from the anonymous faucet) |
 | WHBAR/SAUCE pool (SaucerSwap V1) | [0xfE7CC3cEb7b1128bfC3889184E2d5561BF74bfb3](https://hashscan.io/testnet/contract/0xfE7CC3cEb7b1128bfC3889184E2d5561BF74bfb3) |
-| Swap / stake transactions | see `state/decisions.jsonl` (each entry links its HashScan tx) |
+| **Swap: 1 HBAR → 56.860621 SAUCE** | [0x11aa97191daa41930f2e36fe5fdff93835ee529bda03b8038eab970e08749e2a](https://hashscan.io/testnet/transaction/0x11aa97191daa41930f2e36fe5fdff93835ee529bda03b8038eab970e08749e2a) |
+| **Stake: 28 SAUCE → 27.914964 xSAUCE** (Mothership) | [0xcc7659f4faed2ce7ea4d57aba4e1fe413ba2477a7d07cf5339718abe08d61229](https://hashscan.io/testnet/transaction/0xcc7659f4faed2ce7ea4d57aba4e1fe413ba2477a7d07cf5339718abe08d61229) |
+| All decisions + txs | see `state/decisions.jsonl` (each entry links its HashScan tx) |
+
+Final balances after execution: **HBAR 2.96065772, SAUCE 28.860621, xSAUCE 27.914964.**
 
 ## Run it
 
 ```bash
 npm install
-# Fund the throwaway testnet wallet with 100 test HBAR from the anonymous
+# Fund the throwaway testnet wallet with 10 test HBAR/day from the anonymous
 # Hedera web faucet (no login): https://portal.hedera.com/faucet
-# Paste the EVM address from wallet-address.txt, click RECEIVE 100 TESTNET HBAR.
+# Paste the EVM address from wallet-address.txt, click RECEIVE 10 TESTNET HBAR.
 node src/agent.mjs --signals   # read-only: live signals
 node src/agent.mjs --decide    # signals + LLM decision, no transaction
 node src/agent.mjs --execute   # full loop: decide + execute on testnet
@@ -84,6 +88,21 @@ committed). It is a throwaway testnet-only key.
   models on 2026-12-02 (shared key rotated); APInex free tier has 0 free
   tokens left and its models endpoint 525s. The agent runs on the Gemini free
   tier instead.
+- **Execution runs on EVM JSON-RPC, not the Hedera SDK's gRPC.** From this
+  build machine every SDK gRPC query failed `DEADLINE_EXCEEDED` after 10
+  retries, so `src/hedera.mjs` uses mirror-node REST for reads and
+  `ethers` + `https://testnet.hashio.io/api` for contract calls. Same
+  function signatures, same risk controls.
+- **HTS contract calls are gas-hungry on testnet.** The HBAR→SAUCE swap
+  costs ~948k gas, a SAUCE approval ~822k, Mothership `enter` ~894k — at
+  ~1.66e12 wei/unit that's ~1.2–1.4 HBAR per transaction in fees. Two early
+  attempts reverted on too-low gas limits (400k swap, 150k approve) before
+  the limits were raised; both failures are in the decision log.
+- **LLM decisions vary run to run on identical signals.** The recorded
+  dry-run decision was SWAP 5 HBAR; a fresh `--execute` re-roll answered
+  HOLD on the same signals. The executed 1 HBAR swap carries out the
+  recorded SWAP decision at the brief's size — logged transparently in
+  `state/decisions.jsonl`, not presented as a fresh 1 HBAR LLM decision.
 
 ## Repo layout
 
@@ -92,7 +111,9 @@ src/
   agent.mjs    orchestrator: sense -> reason -> check -> simulate -> execute
   price.mjs    live signals (pool reserves, HBAR/USD, Pyth)
   llm.mjs      Gemini decision engine with JSON validation + clamping
-  hedera.mjs   Hedera SDK execution (quotes, swaps, stake, approvals)
+  hedera.mjs   execution via mirror-node REST + EVM JSON-RPC (ethers):
+               quotes, swaps, stake, approvals (gRPC SDK path unusable
+               from this machine — see STATUS.md)
   config.mjs   verified testnet addresses + risk caps
 state/         decisions.jsonl (append-only decision + tx log)
 ```

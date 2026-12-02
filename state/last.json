@@ -1,16 +1,16 @@
 {
-  "timestamp": "2026-12-02T03:13:44.258Z",
+  "timestamp": "2026-12-02T04:41:05.446Z",
   "signals": {
-    "timestamp": "2026-12-02T03:13:41.210Z",
+    "timestamp": "2026-12-02T04:41:01.268Z",
     "pool": {
       "exists": true,
       "pair": "0xfE7CC3cEb7b1128bfC3889184E2d5561BF74bfb3",
-      "whbarReserve": 75334.60531692,
-      "sauceReserve": 4297657.715665,
-      "saucePerHbar": 57.047590514153185,
-      "hbarPerSauce": 0.017529224126510753
+      "whbarReserve": 75344.60531692,
+      "sauceReserve": 4297089.02645,
+      "saucePerHbar": 57.03247111555325,
+      "hbarPerSauce": 0.017533871151644547
     },
-    "hbarUsd": 0.0510626666,
+    "hbarUsd": 0.0510796666,
     "hbarUsdError": null,
     "pyth": {
       "ok": false,
@@ -19,24 +19,26 @@
     }
   },
   "portfolio": {
-    "hbar": 0,
-    "tokens": {},
-    "note": "wallet not funded yet"
+    "hbar": 10,
+    "tokens": {}
   },
   "decision": {
     "decision": "HOLD",
     "amount_hbar": 0,
     "amount_sauce": 0,
-    "reason": "Wallet is currently unfunded (0 HBAR), so no trades or staking can be executed at this time.",
-    "confidence": 1,
+    "reason": "The pool price and reserves are identical to the previous check, indicating no meaningful price movement to justify another swap right now.",
+    "confidence": 0.8,
     "raw": {
       "decision": "HOLD",
       "amount_hbar": 0,
       "amount_sauce": 0,
-      "reason": "Wallet is currently unfunded (0 HBAR), so no trades or staking can be executed at this time.",
-      "confidence": 1
+      "reason": "The pool price and reserves are identical to the previous check, indicating no meaningful price movement to justify another swap right now.",
+      "confidence": 0.8
     },
     "model": "gemini/gemini-3.5-flash-lite"
   },
-  "executed": null
+  "executed": {
+    "action": "HOLD",
+    "tx": null
+  }
 }
