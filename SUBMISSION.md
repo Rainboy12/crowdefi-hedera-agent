@@ -1,0 +1,35 @@
+# ETHGlobal Agentic Markets — submission draft (Smartest DeFi Agent)
+# NOTE: submission itself is done by the main agent in the browser. Do NOT submit from here.
+
+Title: CrowDeFi — an AI agent that decides and executes DeFi on Hedera testnet
+
+Track: Smartest DeFi Agent ($7,000)
+
+Short description:
+CrowDeFi is an autonomous DeFi agent on Hedera testnet that thinks before it
+trades. Each cycle it reads live market signals (SaucerSwap V1 pool reserves,
+HBAR/USD from Hedera's Exchange Rate contract), asks a language model to
+reason about them, and executes the model's decision on-chain — a real swap or
+stake, with the reasoning and transaction hash logged and verifiable on
+HashScan. No hardcoded buy/sell rule: the decision is genuinely produced by
+the model from live data, then validated, quoted, and capped (max 5 HBAR,
+5% slippage, exact-amount approvals).
+
+Repo: https://github.com/Rainboy12/crowdefi-hedera-agent
+Demo video: (link TBD after recording, max 5 min)
+
+What it does:
+- Senses live testnet markets (pool reserves via eth_call, HBAR/USD via 0x168)
+- Reasons with an LLM (Gemini free tier) returning a strict JSON decision
+- Simulates every swap with a router quote before executing
+- Executes on Hedera testnet: HBAR->SAUCE swap on SaucerSwap V1, SAUCE stake
+  on the Mothership, and the reverse swap
+- Logs every decision + reason + tx hash to state/decisions.jsonl
+
+Testnet evidence:
+- Agent wallet: 0x8B541d59D71b1723c0f740cBDfEe12927d0f80b9
+- WHBAR/SAUCE pool: 0xfE7CC3cEb7b1128bfC3889184E2d5561BF74bfb3
+- Transactions: see state/decisions.jsonl (HashScan links per entry)
+
+Built with: Node.js, @hashgraph/sdk, ethers, Gemini free tier.
+Testnet only, no mainnet, no real funds.
